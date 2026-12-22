@@ -1,0 +1,63 @@
+{
+  "name": "nuxt-poppy",
+  "version": "0.1.0",
+  "description": "Nuxt 4 module for Personal Agent Protocol (Poppy 1.0) discovery and OAuth protected resource metadata",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/switchfrog/nuxt-poppy.git"
+  },
+  "author": "Switchfrog",
+  "homepage": "https://github.com/switchfrog/nuxt-poppy#readme",
+  "bugs": "https://github.com/switchfrog/nuxt-poppy/issues",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "license": "MIT",
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "nitro",
+    "poppy",
+    "personal-agent-protocol",
+    "agent-discovery",
+    "ai-agents",
+    "oauth"
+  ],
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "default": "./dist/module.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/module.mjs",
+  "types": "./dist/types.d.mts",
+  "scripts": {
+    "build": "nuxt-module-build build",
+    "prepack": "nuxt-module-build build",
+    "test": "nuxt-module-build build && vitest run --no-fsModuleCache",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^4.7.1",
+    "h3": "^1.15.11"
+  },
+  "devDependencies": {
+    "@nuxt/cli": "4.1.1",
+    "@nuxt/module-builder": "1.0.4",
+    "@nuxt/schema": "4.7.1",
+    "@types/node": "26.6.12",
+    "nitropack": "2.14.0",
+    "nuxt": "4.7.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

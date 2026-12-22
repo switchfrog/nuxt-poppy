@@ -1,0 +1,6 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "nuxt-poppy",
+  "description": "Publish Personal Agent Protocol discovery and OAuth protected resource metadata from Nuxt 4 with Nitro.",
+  "excludeFolders": ["fixture", "tests", "dist"]
+}

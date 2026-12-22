@@ -1,0 +1,45 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Check release tag against package version
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: npm ci --legacy-peer-deps --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - name: Check the package and install the built tarball
+        run: |
+          npm pack --ignore-scripts
+          npx --yes publint@0.3.25 --strict
+          npx --yes --package=@arethetypeswrong/cli@0.18.6 attw --profile esm-only nuxt-poppy-*.tgz
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts "$PWD"/nuxt-poppy-*.tgz
+          cd "$RUNNER_TEMP"
+          node --input-type=module -e 'import module from "nuxt-poppy"; import assert from "node:assert/strict"; assert.equal(typeof module, "function")'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.ref_type == 'tag' && matrix.node == 24
+        with:
+          name: npm-package
+          path: nuxt-poppy-*.tgz
+          if-no-files-found: error
