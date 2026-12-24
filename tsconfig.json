@@ -6,7 +6,11 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "poppy-core": ["../../packages/poppy-core/src/index.ts"]
+    }
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "fixture/**/*.ts"]
 }

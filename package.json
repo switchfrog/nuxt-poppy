@@ -1,7 +1,7 @@
 {
   "name": "nuxt-poppy",
   "version": "0.1.0",
-  "description": "Nuxt 4 module for Personal Agent Protocol (Poppy 1.0) discovery and OAuth protected resource metadata",
+  "description": "Nuxt 4 module for Personal Agent Protocol (Poppy) discovery at /.well-known/poppy.json and OAuth protected resource metadata (RFC 9728)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/switchfrog/nuxt-poppy.git"
@@ -25,7 +25,13 @@
     "personal-agent-protocol",
     "agent-discovery",
     "ai-agents",
-    "oauth"
+    "oauth",
+    "nuxt4",
+    "poppy.json",
+    "well-known",
+    "rfc9728",
+    "mcp",
+    "openapi"
   ],
   "type": "module",
   "files": [
@@ -33,38 +39,39 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/types.d.mts",
+      "types": "./dist/module.d.mts",
       "default": "./dist/module.mjs"
     },
     "./package.json": "./package.json"
   },
   "main": "./dist/module.mjs",
-  "types": "./dist/types.d.mts",
+  "types": "./dist/module.d.mts",
   "scripts": {
-    "build": "nuxt-module-build build",
-    "prepack": "nuxt-module-build build",
-    "test": "nuxt-module-build build && vitest run --no-fsModuleCache",
+    "build": "tsdown src/module.ts src/runtime/poppy.ts src/runtime/metadata.ts --deps.never-bundle '#nuxt-poppy/config' --deps.never-bundle nitropack/runtime --deps.never-bundle @nuxt/schema --dts --clean",
+    "prepack": "npm run build",
+    "test": "npm run build && vitest run --no-fsModuleCache",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@nuxt/kit": "^4.7.1",
-    "h3": "^1.15.11"
+    "h3": "^1.15.11",
+    "poppy-core": "^0.1.0"
   },
   "devDependencies": {
-    "@nuxt/cli": "4.1.1",
-    "@nuxt/module-builder": "1.0.4",
+    "@nuxt/cli": "4.2.0",
+    "tsdown": "0.23.11",
     "@nuxt/schema": "4.7.1",
     "@types/node": "26.6.12",
     "nitropack": "2.14.0",
     "nuxt": "4.7.1",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "overrides": {
     "@mapbox/node-pre-gyp@2.0.3": {
       "tar": "^8.1.12"
     },
-    "minimatch": "^11.0.20",
+    "minimatch": "^11.0.22",
     "svgo@^4.0.0": {
       "css-select": "^7.0.0",
       "css-what": "^8.1.0"

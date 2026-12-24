@@ -7,7 +7,8 @@ import {
   useLogger,
 } from "@nuxt/kit";
 import type { NuxtModule } from "@nuxt/schema";
-import { defaults, organizationHint, parse, parseRuntime } from "./options";
+import { discoveryPath, metadataPath as metadata, parseOptions } from "poppy-core";
+import { defaults, organizationHint, parse } from "./options";
 
 export interface ScopeHint {
   changes: "none" | "reversible" | "irreversible";
@@ -54,7 +55,9 @@ export interface ModuleRuntimeConfig {
   poppy: Required<Pick<ModuleOptions, "hosts" | "enabled">>;
 }
 
-const metadata = "/.well-known/oauth-protected-resource";
+declare module "@nuxt/schema" {
+  interface RuntimeConfig extends ModuleRuntimeConfig {}
+}
 
 const poppy: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   meta: { name: "nuxt-poppy", configKey: "poppy", compatibility: { nuxt: "^4.0.0" } },
@@ -65,16 +68,31 @@ const poppy: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       logger.warn(organizationHint);
       return;
     }
-    const { enabled, hosts, manageOAuthRoute, ...config } = parse(input);
-    const runtime = parseRuntime(nuxt.options.runtimeConfig.poppy ?? {});
+    const { config, cacheControl } = parse({ ...input });
+    const runtime: Partial<ModuleRuntimeConfig["poppy"]> = nuxt.options.runtimeConfig.poppy ?? {};
+    if (
+      typeof runtime !== "object" ||
+      Array.isArray(runtime) ||
+      Object.keys(runtime).some((key) => key !== "hosts" && key !== "enabled")
+    )
+      throw new TypeError("[nuxt-poppy] runtimeConfig.poppy accepts only hosts and enabled");
+    const { enabled, hosts } = Object.keys(runtime).length
+      ? parseOptions({
+          organization: input.organization,
+          enabled: config.enabled,
+          hosts: config.hosts,
+          ...runtime,
+        })
+      : config;
     nuxt.options.runtimeConfig.poppy = {
-      enabled: runtime.enabled ?? enabled,
-      hosts: runtime.hosts ?? hosts ?? [config.organization.domain],
+      enabled,
+      hosts: [...hosts],
     };
 
     addServerTemplate({
       filename: "#nuxt-poppy/config",
-      getContents: () => `export default JSON.parse(${JSON.stringify(JSON.stringify(config))})`,
+      getContents: () =>
+        `export default JSON.parse(${JSON.stringify(JSON.stringify({ config, cacheControl }))})`,
     });
     const { resolve } = createResolver(import.meta.url);
     const base = nuxt.options.app.baseURL.replace(/\/$/, "");
@@ -84,8 +102,8 @@ const poppy: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       if (base) extendRouteRules(base + route, { prerender: false }, { override: true });
       addServerHandler({ route, handler });
     }
-    addRoute("/.well-known/poppy.json", resolve("./runtime/poppy"));
-    if (manageOAuthRoute) {
+    addRoute(discoveryPath, resolve("./runtime/poppy"));
+    if (config.manageOAuthRoute) {
       const handler = resolve("./runtime/metadata");
       nuxt.hook("nitro:init", (nitro) => {
         if (
@@ -103,4 +121,15 @@ const poppy: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   },
 });
 
-export default poppy;
+const install: NuxtModule<ModuleOptions> = (options, nuxt) => {
+  // Nuxt's defaults merger silently drops null, turning web: null into guest discovery.
+  const configured = nuxt && "poppy" in nuxt.options ? nuxt.options.poppy : undefined;
+  for (const source of [options, configured]) {
+    for (const [key, value] of Object.entries(source ?? {})) {
+      if (value === null) throw new TypeError(`[nuxt-poppy] poppy.${key}: unexpected null`);
+    }
+  }
+  return poppy(options, nuxt);
+};
+
+export default Object.assign(install, poppy);

@@ -32,8 +32,8 @@ jobs:
       - name: Check the package and install the built tarball
         run: |
           npm pack --ignore-scripts
-          npx --yes publint@0.3.25 --strict
-          npx --yes --package=@arethetypeswrong/cli@0.18.6 attw --profile esm-only nuxt-poppy-*.tgz
+          npx --yes --ignore-scripts publint@0.3.25 --strict
+          npx --yes --ignore-scripts --package=@arethetypeswrong/cli@0.18.6 -- attw --profile esm-only nuxt-poppy-*.tgz
           npm install --prefix "$RUNNER_TEMP" --ignore-scripts "$PWD"/nuxt-poppy-*.tgz
           cd "$RUNNER_TEMP"
           node --input-type=module -e 'import module from "nuxt-poppy"; import assert from "node:assert/strict"; assert.equal(typeof module, "function")'

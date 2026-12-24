@@ -1,6 +1,19 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "nuxt-poppy",
-  "description": "Publish Personal Agent Protocol discovery and OAuth protected resource metadata from Nuxt 4 with Nitro.",
-  "excludeFolders": ["fixture", "tests", "dist"]
+  "description": "Nuxt 4 module for Personal Agent Protocol (Poppy) discovery at /.well-known/poppy.json and OAuth protected resource metadata (RFC 9728)",
+  "excludeFolders": [".github", "tests", "dist", "node_modules", "fixture", "src/runtime"],
+  "excludeFiles": [
+    "RELEASE.md",
+    "LICENSE",
+    "tsconfig.json",
+    "package-lock.json",
+    "options.ts",
+    "config.d.ts"
+  ],
+  "rules": [
+    "Register nuxt-poppy once in nuxt.config.ts. Do not also install nitro-poppy for the same routes.",
+    "Set organization.name and organization.domain. Use exact hosts without schemes or :443; hosts replaces the default allowlist.",
+    "If the app owns /.well-known/oauth-protected-resource, set manageOAuthRoute to false and keep its handler."
+  ]
 }

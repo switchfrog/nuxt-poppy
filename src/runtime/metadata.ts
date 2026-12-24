@@ -1,12 +1,4 @@
-import config from "#nuxt-poppy/config";
+import { metadataPath } from "poppy-core";
 import { discovery } from "./discovery";
 
-const { oauth } = config;
-export default discovery(
-  (domain) =>
-    oauth && {
-      resource: `https://${domain}`,
-      authorization_servers: [oauth.issuer],
-      scopes_supported: oauth.scopes_supported,
-    },
-);
+export default discovery(metadataPath);

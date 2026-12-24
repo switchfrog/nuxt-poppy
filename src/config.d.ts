@@ -1,7 +1,4 @@
 declare module "#nuxt-poppy/config" {
-  const config: Omit<
-    ReturnType<typeof import("./options").parse>,
-    "hosts" | "enabled" | "manageOAuthRoute"
-  >;
+  const config: { config: import("poppy-core").ParsedOptions; cacheControl: string };
   export default config;
 }
